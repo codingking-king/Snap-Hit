@@ -10,10 +10,10 @@
         
         body {
             margin: 0; padding: 0; overflow: hidden;
-            background-color: #050510;
+            background-color: #08081a; 
             font-family: 'Orbitron', sans-serif;
             user-select: none;
-            touch-action: manipulation;
+            touch-action: none; /* Accidental scrolling rokne ke liye */
             height: 100vh; width: 100vw;
             transition: background 0.5s ease;
         }
@@ -32,7 +32,6 @@
             padding-top: 15px;
         }
 
-        /* Feedback Messages */
         #message-container {
             position: absolute; top: 35%; left: 50%;
             transform: translate(-50%, -50%);
@@ -51,6 +50,11 @@
             text-shadow: 0 0 15px #00f2ff; letter-spacing: 4px;
             animation: pulse 1s infinite;
         }
+        .power-active-text {
+            color: #f4ff00; font-size: 1.2rem; font-weight: 900;
+            text-shadow: 0 0 15px #f4ff00; letter-spacing: 4px;
+            animation: pulse 1s infinite;
+        }
 
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -66,6 +70,7 @@
         .near-miss-text { color: #f4ff00; font-size: 1.8rem; text-shadow: 0 0 20px rgba(244, 255, 0, 0.6); }
         .win-text { color: #00ff88; font-size: 2.4rem; text-shadow: 0 0 30px rgba(0, 255, 136, 0.8); }
         .bonus-text { color: #ff007a; font-size: 2.2rem; text-shadow: 0 0 30px #ff007a; }
+        .power-text { color: #f4ff00; font-size: 2.2rem; text-shadow: 0 0 30px #f4ff00; }
         .fail-text { color: #ff007a; font-size: 1.8rem; text-shadow: 0 0 20px rgba(255, 0, 122, 0.5); }
         .gameover-text { color: #ff007a; font-size: 3rem; text-shadow: 0 0 40px rgba(255, 0, 122, 0.8); }
 
@@ -79,7 +84,9 @@
             padding: 1.1rem 2.8rem; border-radius: 50px; font-weight: 900;
             box-shadow: 0 0 30px rgba(0, 242, 255, 0.4); cursor: pointer;
             text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem;
+            border: none; transition: transform 0.1s;
         }
+        .btn-action:active { transform: scale(0.92); }
 
         #retry-container { position: absolute; bottom: 15%; pointer-events: auto; z-index: 20; }
         
@@ -101,23 +108,24 @@
         }
         .floating-ctrl { 
             pointer-events: auto; 
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
-            width: 48px; height: 48px; border-radius: 12px; 
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); 
+            width: 52px; height: 52px; border-radius: 14px; 
             display: flex; align-items: center; justify-content: center; 
             cursor: pointer; transition: 0.2s; color: white; font-weight: 900;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
         .floating-ctrl:hover { background: #00f2ff; color: #000; box-shadow: 0 0 20px rgba(0,242,255,0.5); }
+        .floating-ctrl:active { transform: scale(0.9); }
 
-        /* Modal Overlays */
         .modal-overlay { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: #050510; z-index: 1000; 
-            display: none; flex-direction: column; align-items: center; justify-content: center; 
-            pointer-events: auto; padding: 20px;
+            background: #08081a; z-index: 1000; 
+            display: none; flex-direction: column; align-items: center; justify-content: flex-start; 
+            pointer-events: auto; padding: 40px 20px;
+            overflow-y: auto; 
         }
         
-        #tutorial-overlay { border: 2px solid #00f2ff; box-shadow: inset 0 0 50px rgba(0,242,255,0.1); }
+        #tutorial-overlay { border: 2px solid #00f2ff; box-shadow: inset 0 0 50px rgba(0,242,255,0.1); justify-content: center; }
 
         #countdown-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
@@ -127,19 +135,28 @@
             pointer-events: none;
         }
 
-        .skin-card { width: 260px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 15px 20px; border-radius: 15px; margin: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
-        .skin-card.active { border-color: #00f2ff; box-shadow: 0 0 15px rgba(0,242,255,0.3); background: rgba(0,242,255,0.1); }
+        .skin-card { 
+            width: 100%; max-width: 320px; background: rgba(255,255,255,0.1); 
+            border: 2px solid rgba(255,255,255,0.1); padding: 22px 25px; 
+            border-radius: 20px; margin: 12px 0; display: flex; 
+            justify-content: space-between; align-items: center; 
+            cursor: pointer; transition: 0.2s; color: white; 
+            pointer-events: auto; z-index: 1010;
+        }
+        .skin-card:active { transform: scale(0.96); background: rgba(255,255,255,0.2); }
+        .skin-card span:first-child { font-weight: 900; letter-spacing: 1px; font-size: 0.9rem; text-transform: uppercase; }
+        .skin-card.active { border-color: #00f2ff; box-shadow: 0 0 25px rgba(0,242,255,0.5); background: rgba(0,242,255,0.1); }
 
         .tutorial-content { max-width: 400px; width: 100%; padding: 20px; }
         .tutorial-step { margin-bottom: 25px; display: flex; align-items: flex-start; text-align: left; }
         .step-icon { min-width: 38px; height: 38px; background: #00f2ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 18px; color: #000; font-weight: 900; }
         .step-text h3 { font-size: 1rem; font-weight: 900; color: #00f2ff; margin: 0 0 5px 0; }
-        .step-text p { font-size: 0.85rem; color: #ffffff; opacity: 0.9; margin: 0; line-height: 1.4; }
+        .step-text p { font-size: 0.85rem; color: #ffffff; opacity: 1; margin: 0; line-height: 1.4; }
 
-        /* Splash Screen Stylings */
+        /* Splash Screen */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #050510; display: flex; flex-direction: column;
+            background: #08081a; display: flex; flex-direction: column;
             align-items: center; justify-content: center; z-index: 100;
         }
         .game-title {
@@ -150,11 +167,11 @@
         }
         .splash-tagline {
             font-size: 0.8rem; letter-spacing: 0.3em; color: #00f2ff;
-            opacity: 0.7; font-weight: 900; margin-bottom: 3rem;
+            opacity: 0.9; font-weight: 900; margin-bottom: 3rem;
         }
         .splash-best { text-align: center; margin-bottom: 3rem; }
-        .best-label { font-size: 0.75rem; letter-spacing: 0.4em; opacity: 0.85; color: #00f2ff; display: block; margin-bottom: 8px; font-weight: 900; }
-        .best-val { font-size: 2.8rem; font-weight: 900; color: white; text-shadow: 0 0 30px rgba(242,255,255,0.4); }
+        .best-label { font-size: 0.75rem; letter-spacing: 0.4em; opacity: 1; color: #00f2ff; display: block; margin-bottom: 8px; font-weight: 900; }
+        .best-val { font-size: 2.8rem; font-weight: 900; color: white; text-shadow: 0 0 30px rgba(255, 255, 255, 0.4); }
 
         #splash-shop-btn { position: absolute; bottom: 25px; left: 25px; }
 
@@ -175,8 +192,8 @@
             <span id="splash-best-val" class="best-val">0</span>
         </div>
 
-        <button class="btn-action mb-6" id="start-btn">START MISSION</button>
-        <div id="splash-shop-btn" class="floating-ctrl" onclick="openShop()">🛒</div>
+        <button class="btn-action mb-6" onpointerdown="openTutorial(event)">START MISSION</button>
+        <div id="splash-shop-btn" class="floating-ctrl" onpointerdown="openShop(event)">🛒</div>
     </div>
 
     <!-- Tutorial Popup -->
@@ -189,46 +206,48 @@
             </div>
             <div class="tutorial-step">
                 <div class="step-icon">2</div>
-                <div class="step-text"><h3>FEVER MODE</h3><p>5 lagatar hits par Fever Mode active hota hai. Speed slow hogi aur Target bada!</p></div>
+                <div class="step-text"><h3>⚡ BIJLI POWER</h3><p>Score 15 ke baad randomly ⚡ aayega. Ise lene se Black Wall 10 sec ke liye gayab!</p></div>
             </div>
             <div class="tutorial-step">
                 <div class="step-icon">3</div>
-                <div class="step-text"><h3>BONUS LIFE</h3><p>Target mein ❤️ dikhne par precision hit karein aur apni Life revive karein.</p></div>
+                <div class="step-text"><h3>BONUS LIFE</h3><p>Target mein ❤️ dikhne par hit karein aur apni Life revive karein.</p></div>
             </div>
             <div class="tutorial-step">
                 <div class="step-icon">4</div>
-                <div class="step-text"><h3>OBSTACLES</h3><p>10 Points ke baad Black Wall aayegi. Ye target ko block karegi, bach kar rahein!</p></div>
+                <div class="step-text"><h3>OBSTACLES</h3><p>10 Points ke baad Black Wall aayegi jo target block karegi. Dhyan se!</p></div>
             </div>
-            <button class="btn-action mt-6 w-full" id="close-tutorial-btn">CHALO SHURU KAREIN!</button>
+            <button class="btn-action mt-6 w-full" onpointerdown="closeTutorial(event)">CHALO SHURU KAREIN!</button>
         </div>
     </div>
 
     <!-- Shop Overlay -->
     <div id="shop-overlay" class="modal-overlay">
-        <h2 class="text-2xl font-black mb-6">SKIN SHOP</h2>
-        <div id="skin-cyan" class="skin-card" onclick="selectSkin('cyan', 0)">
-            <span>CYAN NEON</span><span class="text-cyan-400 font-bold">FREE</span>
+        <h2 class="text-3xl font-black mt-4 mb-8 text-white tracking-widest text-center">SKIN SHOP</h2>
+        <div class="flex flex-col items-center w-full mb-10">
+            <div id="skin-cyan" class="skin-card" onpointerdown="selectSkin('cyan', 0, event)">
+                <span>CYAN NEON</span><span class="text-cyan-400 font-black">FREE</span>
+            </div>
+            <div id="skin-white" class="skin-card" onpointerdown="selectSkin('white', 0, event)">
+                <span>PURE WHITE</span><span class="text-white font-black">FREE</span>
+            </div>
+            <div id="skin-blue" class="skin-card" onpointerdown="selectSkin('blue', 0, event)">
+                <span>DEEP BLUE</span><span class="text-blue-400 font-black">FREE</span>
+            </div>
+            <div id="skin-gold" class="skin-card" onpointerdown="selectSkin('gold', 50, event)">
+                <span>GOLD RUSH</span><span id="price-gold" class="text-yellow-400 font-black">50 COINS</span>
+            </div>
+            <div id="skin-rose" class="skin-card" onpointerdown="selectSkin('rose', 100, event)">
+                <span>NEON ROSE</span><span id="price-rose" class="text-pink-500 font-black">100 COINS</span>
+            </div>
         </div>
-        <div id="skin-white" class="skin-card" onclick="selectSkin('white', 0)">
-            <span>PURE WHITE</span><span class="text-white font-bold">FREE</span>
-        </div>
-        <div id="skin-blue" class="skin-card" onclick="selectSkin('blue', 0)">
-            <span>DEEP BLUE</span><span class="text-blue-400 font-bold">FREE</span>
-        </div>
-        <div id="skin-gold" class="skin-card" onclick="selectSkin('gold', 50)">
-            <span>GOLD RUSH</span><span id="price-gold" class="text-yellow-400 font-bold">50 COINS</span>
-        </div>
-        <div id="skin-rose" class="skin-card" onclick="selectSkin('rose', 100)">
-            <span>NEON ROSE</span><span id="price-rose" class="text-pink-500 font-bold">100 COINS</span>
-        </div>
-        <button class="btn-action mt-8 w-64" onclick="closeShop()">BACK</button>
+        <button class="btn-action w-64 mb-12" onpointerdown="closeShop(event)">BACK</button>
     </div>
 
     <!-- Pause Overlay -->
-    <div id="pause-overlay" class="modal-overlay">
+    <div id="pause-overlay" class="modal-overlay" style="justify-content: center;">
         <h2 class="text-4xl font-black mb-10 text-cyan-400">PAUSED</h2>
-        <button class="btn-action mb-4 w-64" onclick="resumeGame()">RESUME</button>
-        <button class="btn-action w-64 opacity-50" onclick="quitToHome()">QUIT MISSION</button>
+        <button class="btn-action mb-4 w-64" onpointerdown="resumeGame(event)">RESUME</button>
+        <button class="btn-action w-64 opacity-50" onpointerdown="quitToHome(event)">QUIT MISSION</button>
     </div>
 
     <div id="countdown-overlay">3</div>
@@ -258,7 +277,10 @@
             </div>
         </div>
         
-        <div id="fever-status-container"><div class="fever-active-text">FEVER MODE ACTIVE</div></div>
+        <div id="fever-status-container">
+            <div id="fever-text-el" class="fever-active-text">FEVER MODE ACTIVE</div>
+            <div id="power-text-el" class="power-active-text hidden">OBSTACLE DISABLED ⚡</div>
+        </div>
         <div id="message-container"><div id="status-text" class="status-msg"></div></div>
 
         <div id="fever-bar-wrapper">
@@ -266,20 +288,20 @@
              <div id="fever-bar-container"><div id="fever-fill"></div></div>
         </div>
 
-        <div id="retry-container" class="hidden"><button class="btn-action" id="restart-btn">RETRY</button></div>
+        <div id="retry-container" class="hidden"><button class="btn-action" id="restart-btn" onpointerdown="handleRestart(event)">RETRY</button></div>
         
         <!-- Controls Stack -->
         <div id="left-control-stack">
-            <div id="shop-btn-ingame" class="floating-ctrl" onclick="openShop()">🛒</div>
-            <div id="help-btn" class="floating-ctrl" onclick="openTutorial()">?</div>
-            <div id="pause-btn" class="floating-ctrl" onclick="togglePause()">II</div>
+            <div id="shop-btn-ingame" class="floating-ctrl" onpointerdown="openShop(event)">🛒</div>
+            <div id="help-btn" class="floating-ctrl" onpointerdown="openTutorial(event)">?</div>
+            <div id="pause-btn" class="floating-ctrl" onpointerdown="togglePause(event)">II</div>
         </div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
 
     <script>
-        // --- SOUND ENGINE (Accurate & Balanced Audio Only) ---
+        // --- SOUND ENGINE ---
         class SoundEngine {
             constructor() { this.ctx = null; this.masterGain = null; }
             init() {
@@ -287,20 +309,18 @@
                     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
                     this.masterGain = this.ctx.createGain();
                     this.masterGain.connect(this.ctx.destination);
-                    // Master volume at a solid but comfortable 0.45
                     this.masterGain.gain.setValueAtTime(0.45, this.ctx.currentTime);
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume();
             }
             playPerfect(streak) {
                 this.init(); const now = this.ctx.currentTime;
-                // Green: Soft rewarding chime (Pure Sine Waves for satisfying feel)
                 const root = 523.25 * Math.pow(1.059, Math.min(streak, 10)); 
                 [1, 1.5, 2].forEach((m, i) => {
                     const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
                     o.type = 'sine'; o.frequency.setValueAtTime(root * m, now + (i * 0.04));
                     g.gain.setValueAtTime(0, now + (i * 0.04));
-                    g.gain.linearRampToValueAtTime(0.18, now + (i * 0.04) + 0.05); // Balanced loudness
+                    g.gain.linearRampToValueAtTime(0.18, now + (i * 0.04) + 0.05);
                     g.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.04) + 0.5);
                     o.connect(g); g.connect(this.masterGain); o.start(); o.stop(now + 0.6);
                 });
@@ -308,7 +328,6 @@
             playFail(isNear) {
                 this.init(); const now = this.ctx.currentTime;
                 const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
-                // Increased gain to 0.35 to match loudness
                 o.type = isNear ? 'triangle' : 'square'; 
                 o.frequency.setValueAtTime(isNear ? 350 : 100, now);
                 o.frequency.exponentialRampToValueAtTime(40, now + 0.3);
@@ -319,12 +338,21 @@
             playBonus() {
                 this.init(); const now = this.ctx.currentTime;
                 const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
-                // Life: Clearer blip with increased gain (0.4)
                 o.type = 'sine'; o.frequency.setValueAtTime(800, now); 
                 o.frequency.exponentialRampToValueAtTime(1600, now + 0.1);
                 g.gain.setValueAtTime(0.4, now); 
                 g.gain.linearRampToValueAtTime(0.001, now + 0.2);
                 o.connect(g); g.connect(this.masterGain); o.start(); o.stop(now + 0.2);
+            }
+            playPower() {
+                this.init(); const now = this.ctx.currentTime;
+                [440, 880, 1760].forEach((f, i) => {
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now + (i * 0.05));
+                    g.gain.setValueAtTime(0.1, now + (i * 0.05));
+                    g.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.05) + 0.3);
+                    o.connect(g); g.connect(this.masterGain); o.start(); o.stop(now + 0.4);
+                });
             }
         }
 
@@ -342,14 +370,21 @@
         let indicatorX = 0, direction = 1, shake = 0, particles = [];
         let trackX, trackY, trackWidth, trackHeight, targetX, targetWidth, currentSpeed;
         let obstacleX = 0, obstacleDir = 1, obstacleSpeed = 0.8, obstacleWidth = 65;
-        let activeBonusLife = false, spawnsInCurrentBlock = 0, currentBlockIndex = 0;
-        let bossDirection = 1, bossSpeed = 1.2, msgTimeout = null;
+        
+        let activeBonusLife = false; 
+        let activeLightning = false; 
+        let powerModeActive = false; 
+        let powerModeTime = 0;
 
-        const COLORS = { cyan: '#00f2ff', white: '#ffffff', blue: '#4d94ff', pink: '#ff007a', green: '#00ff88', yellow: '#f4ff00', gold: '#ffd700', rose: '#ff007a', track: '#11112b' };
+        let lastItemRound = -1; 
+        let bossDirection = 1, bossSpeed = 1.2, msgTimeout = null;
+        let lastTimestamp = 0;
+
+        const COLORS = { cyan: '#00f2ff', white: '#ffffff', blue: '#4d94ff', pink: '#ff007a', green: '#00ff88', yellow: '#f4ff00', gold: '#ffd700', rose: '#ff007a', track: '#1a1a3a' };
         const themes = [
-            { bg: 'radial-gradient(circle, #0a0a2e 0%, #050510 100%)', track: '#11112b', target: '#00ff88' },
-            { bg: 'radial-gradient(circle, #2e0a2e 0%, #050510 100%)', track: '#2b112b', target: '#ff00ff' },
-            { bg: 'radial-gradient(circle, #0a2e2e 0%, #050510 100%)', track: '#112b2b', target: '#00f2ff' }
+            { bg: 'radial-gradient(circle, #0e0e3a 0%, #050515 100%)', track: '#1a1a3a', target: '#00ff88' },
+            { bg: 'radial-gradient(circle, #3a0e3a 0%, #050515 100%)', track: '#3a1a3a', target: '#ff00ff' },
+            { bg: 'radial-gradient(circle, #0e3a3a 0%, #050515 100%)', track: '#112b2b', target: '#00f2ff' }
         ];
 
         class Particle {
@@ -357,43 +392,58 @@
                 this.x = x; this.y = y; this.vx = (Math.random() - 0.5) * (isFever ? 20 : 12); this.vy = (Math.random() - 0.5) * (isFever ? 20 : 12);
                 this.alpha = 1; this.color = color; this.size = Math.random() * 4 + 1;
             }
-            update() { this.x += this.vx; this.y += this.vy; this.alpha -= 0.03; }
-            draw(ctx) { ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+            update(dt) { this.x += this.vx * dt; this.y += this.vy * dt; this.alpha -= 0.03 * dt; }
+            draw(ctx) { ctx.globalAlpha = Math.max(0, this.alpha); ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
         }
 
         function init() {
             resize();
             updateUI();
             window.addEventListener('resize', resize);
-            document.getElementById('start-btn').onclick = openTutorial;
-            document.getElementById('close-tutorial-btn').onclick = () => {
-                document.getElementById('tutorial-overlay').style.display = 'none';
-                document.getElementById('splash-screen').style.display = 'none';
-                resetFullGame();
-            };
-            document.getElementById('restart-btn').onclick = () => {
-                if (gameState === 'GAMEOVER') resetFullGame();
-                else startRound();
-            };
             window.addEventListener('mousedown', (e) => { if(gameState === 'PLAYING') handleTap(e); });
-            window.addEventListener('touchstart', (e) => { if(gameState === 'PLAYING') handleTap(e); }, { passive: false });
+            window.addEventListener('touchstart', (e) => { if(gameState === 'PLAYING') { e.preventDefault(); handleTap(e); } }, { passive: false });
             requestAnimationFrame(gameLoop);
         }
 
-        function togglePause() { if(gameState === 'PLAYING') { gameState = 'PAUSED'; document.getElementById('pause-overlay').style.display = 'flex'; } }
-        function resumeGame() {
+        function togglePause(e) { if(e) e.stopPropagation(); if(gameState === 'PLAYING') { gameState = 'PAUSED'; document.getElementById('pause-overlay').style.display = 'flex'; } }
+        
+        function resumeGame(e) {
+            if(e) e.stopPropagation();
             document.getElementById('pause-overlay').style.display = 'none';
+            document.getElementById('tutorial-overlay').style.display = 'none'; // Ensure tutorial hides too
+            
             document.getElementById('countdown-overlay').style.display = 'flex';
             let count = 3; const counter = document.getElementById('countdown-overlay'); counter.textContent = count;
             const timer = setInterval(() => { count--; if(count > 0) counter.textContent = count; else { clearInterval(timer); document.getElementById('countdown-overlay').style.display = 'none'; gameState = 'PLAYING'; } }, 1000);
         }
-        function quitToHome() { document.getElementById('pause-overlay').style.display = 'none'; document.getElementById('splash-screen').style.display = 'flex'; gameState = 'SPLASH'; updateUI(); }
-
-        function openTutorial() { document.getElementById('tutorial-overlay').style.display = 'flex'; }
-        function openShop() { document.getElementById('shop-overlay').style.display = 'flex'; updateShopUI(); }
-        function closeShop() { document.getElementById('shop-overlay').style.display = 'none'; }
         
-        function selectSkin(skinId, price) {
+        function quitToHome(e) { if(e) e.stopPropagation(); document.getElementById('pause-overlay').style.display = 'none'; document.getElementById('splash-screen').style.display = 'flex'; gameState = 'SPLASH'; updateUI(); }
+        function handleRestart(e) { if(e) e.stopPropagation(); if (gameState === 'GAMEOVER') resetFullGame(); else startRound(); }
+
+        function openTutorial(e) { 
+            if(e) e.stopPropagation(); 
+            // FIXED: Instruction pe click kiya toh game pause ho jaye
+            if(gameState === 'PLAYING') gameState = 'PAUSED';
+            document.getElementById('tutorial-overlay').style.display = 'flex'; 
+        }
+
+        function closeTutorial(e) { 
+            if(e) e.stopPropagation(); 
+            // FIXED: Splash se start kiya toh reset, game ke beech se band kiya toh countdown
+            if (document.getElementById('splash-screen').style.display !== 'none') {
+                document.getElementById('tutorial-overlay').style.display = 'none';
+                document.getElementById('splash-screen').style.display = 'none';
+                resetFullGame();
+            } else {
+                resumeGame(e); // Will handle 3s countdown and resume from current state
+            }
+        }
+        
+        function openShop(e) { if(e) e.stopPropagation(); document.getElementById('shop-overlay').style.display = 'flex'; updateShopUI(); }
+        function closeShop(e) { if(e) e.stopPropagation(); document.getElementById('shop-overlay').style.display = 'none'; }
+        
+        function selectSkin(skinId, price, e) {
+            if(e) e.stopPropagation();
             if (ownedSkins.includes(skinId)) { activeSkin = skinId; localStorage.setItem('snapHitActiveSkin', activeSkin); }
             else if (coins >= price) { 
                 coins -= price; ownedSkins.push(skinId); activeSkin = skinId; 
@@ -405,7 +455,12 @@
         function updateShopUI() {
             ['cyan', 'white', 'blue', 'gold', 'rose'].forEach(id => {
                 const card = document.getElementById('skin-' + id);
-                if(card) { card.className = (activeSkin === id) ? 'skin-card active' : 'skin-card'; if (ownedSkins.includes(id)) { const pl = document.getElementById('price-' + id); if(pl) pl.textContent = "OWNED"; } }
+                if(card) { 
+                    card.className = (activeSkin === id) ? 'skin-card active' : 'skin-card'; 
+                    const label = card.querySelector('span:last-child');
+                    if (ownedSkins.includes(id)) { if(label) { label.textContent = "OWNED"; label.className = "text-green-400 font-black"; } }
+                    else { if(label) { label.textContent = (id === 'gold' ? "50" : "100") + " COINS"; } }
+                }
             });
         }
 
@@ -416,7 +471,7 @@
         }
 
         function resetFullGame() {
-            score = 0, lives = 5, combo = 0, isFever = false, level = 1, feverTime = 0, activeBonusLife = false, spawnsInCurrentBlock = 0, currentBlockIndex = 0;
+            score = 0, lives = 5, combo = 0, isFever = false, feverTime = 0, activeBonusLife = false, activeLightning = false, powerModeActive = false, powerModeTime = 0, lastItemRound = -1;
             document.getElementById('restart-btn').textContent = "RETRY"; startRound();
         }
 
@@ -425,29 +480,33 @@
             indicatorX = trackX; direction = 1; gameState = 'PLAYING';
             document.getElementById('retry-container').classList.add('hidden'); document.getElementById('message-container').style.opacity = '0';
             targetX = trackX + 60 + Math.random() * (trackWidth - 120); currentSpeed = 6 + Math.min(score * 0.35, 9); 
-            if (score >= 10) targetWidth = 55; else targetWidth = Math.max(55, 70 - (score * 1.5));
-            let block = Math.floor(score / 5); if (block !== currentBlockIndex) { currentBlockIndex = block; spawnsInCurrentBlock = 0; }
-            if (!activeBonusLife && spawnsInCurrentBlock < 2) { let roundsRemaining = 5 - (score % 5); if (Math.random() < 0.4 || roundsRemaining <= (2 - spawnsInCurrentBlock)) { activeBonusLife = true; spawnsInCurrentBlock++; } }
+            if (score >= 10) targetWidth = 65; else targetWidth = Math.max(65, 75 - (score * 1.5));
+            activeBonusLife = false; activeLightning = false;
+            if (score !== lastItemRound) {
+                if (score >= 15 && Math.random() < 0.15) { activeLightning = true; lastItemRound = score; }
+                if (lives < 5 && Math.random() < 0.20 && !activeLightning) { activeBonusLife = true; lastItemRound = score; }
+                else if (lives < 5 && activeLightning && Math.random() < 0.3) { activeBonusLife = true; }
+            }
             const themeIdx = Math.floor((level - 1) / 10) % themes.length; document.body.style.background = themes[themeIdx].bg;
             updateUI();
         }
 
         function handleTap(e) {
-            if (e.target.closest('.floating-ctrl') || e.target.closest('.modal-overlay') || e.target.closest('button')) return;
+            if (e.target.closest('.floating-ctrl') || e.target.closest('.modal-overlay') || e.target.closest('button') || e.target.closest('.skin-card')) return;
             if (gameState !== 'PLAYING') return;
-
             gameState = 'RESULT';
-            if (score >= 10 && indicatorX >= obstacleX && indicatorX <= obstacleX + obstacleWidth) {
+            if (!powerModeActive && score >= 10 && indicatorX >= obstacleX && indicatorX <= obstacleX + obstacleWidth) {
                 lives--; combo = 0; isFever = false; feverTime = 0; triggerJuice('FAIL');
                 if (lives <= 0) { gameState = 'GAMEOVER'; showFeedback("SAB KHATAM!", 'gameover-text', false); document.getElementById('restart-btn').textContent = "START AGAIN"; }
                 else { showFeedback("OBSTACLE AA GAYA!", 'fail-text', false); }
                 document.getElementById('retry-container').classList.remove('hidden'); updateUI(); return;
             }
-
             const dist = Math.abs(indicatorX - targetX); const winRange = (targetWidth + (isFever ? 25 : 0)) / 2;
             if (dist < winRange) {
-                if (activeBonusLife && dist < 10 && lives < 5) { lives++; activeBonusLife = false; updateHeartsUI(); sounds.playBonus(); showFeedback("EXTRA LIFE!", 'bonus-text', true); }
-                else { const winMsgs = ["BOHOT ACHE!", "YE BAAT!", "SNIPED!", "CLEAN!", "SHANDAAR!"]; showFeedback(winMsgs[Math.floor(Math.random() * winMsgs.length)], 'win-text', true); }
+                let itemCollected = false;
+                if (activeLightning && Math.abs(indicatorX - (activeBonusLife ? targetX + 15 : targetX)) < 20) { powerModeActive = true; powerModeTime = 600; activeLightning = false; sounds.playPower(); showFeedback("POWER MODE! ⚡", 'power-text', true); itemCollected = true; }
+                if (activeBonusLife && Math.abs(indicatorX - (activeLightning ? targetX - 15 : targetX)) < 20 && lives < 5) { lives++; activeBonusLife = false; updateHeartsUI(); sounds.playBonus(); showFeedback("EXTRA LIFE!", 'bonus-text', true); itemCollected = true; }
+                if (!itemCollected) { const winMsgs = ["BOHOT ACHE!", "YE BAAT!", "SNIPED!", "CLEAN!", "SHANDAAR!"]; showFeedback(winMsgs[Math.floor(Math.random() * winMsgs.length)], 'win-text', true); }
                 score++; combo++; coins += isFever ? 3 : 1; level = Math.floor(score / 5) + 1;
                 if (score > bestScore) { bestScore = score; localStorage.setItem('snapHitBest', bestScore); }
                 localStorage.setItem('snapHitCoins', coins);
@@ -462,12 +521,13 @@
         }
 
         function updateUI() {
-            const ui = { sc: 'score', co: 'coins', be: 'best-score', lv: 'level-display', fi: 'fever-fill', sl: 'streak-label', fs: 'fever-status-container', sp_be: 'splash-best-val' };
+            const ui = { sc: 'score', co: 'coins', be: 'best-score', lv: 'level-display', fi: 'fever-fill', sl: 'streak-label', fs: 'fever-status-container', sp_be: 'splash-best-val', ft: 'fever-text-el', pt: 'power-text-el' };
             Object.keys(ui).forEach(k => ui[k] = document.getElementById(ui[k]));
             if(ui.sc) ui.sc.textContent = score; if(ui.co) ui.co.textContent = coins; if(ui.be) ui.be.textContent = bestScore; if(ui.lv) ui.lv.textContent = `LEVEL ${level}`; if(ui.sp_be) ui.sp_be.textContent = bestScore;
             updateHeartsUI();
             if (ui.fi) {
-                if (isFever) { ui.fi.style.width = (feverTime / 600 * 100) + '%'; ui.fi.style.background = COLORS[activeSkin] || '#00f2ff'; if(ui.sl) ui.sl.textContent = "FEVER TIME"; if(ui.fs) ui.fs.style.opacity = '1'; }
+                if (powerModeActive) { ui.fi.style.width = (powerModeTime / 600 * 100) + '%'; ui.fi.style.background = '#f4ff00'; if(ui.sl) ui.sl.textContent = "POWER ACTIVE"; if(ui.ft) ui.ft.classList.add('hidden'); if(ui.pt) ui.pt.classList.remove('hidden'); if(ui.fs) ui.fs.style.opacity = '1'; }
+                else if (isFever) { ui.fi.style.width = (feverTime / 600 * 100) + '%'; ui.fi.style.background = COLORS[activeSkin] || '#00f2ff'; if(ui.sl) ui.sl.textContent = "FEVER TIME"; if(ui.ft) ui.ft.classList.remove('hidden'); if(ui.pt) ui.pt.classList.add('hidden'); if(ui.fs) ui.fs.style.opacity = '1'; }
                 else { ui.fi.style.width = ((combo % 5) / 5 * 100) + '%'; ui.fi.style.background = '#fff'; if(ui.sl) ui.sl.textContent = "STREAK"; if(ui.fs) ui.fs.style.opacity = '0'; }
             }
         }
@@ -479,58 +539,63 @@
             if (type === 'WIN') { sounds.playPerfect(score); flashScreen('#00ff88'); }
             else { sounds.playFail(type === 'NEAR'); if (lives === 1) shakeLowEnergy(); }
             if (navigator.vibrate) navigator.vibrate(type === 'WIN' ? 25 : 60);
-            for(let i=0; i<(isFever ? 45 : 25); i++) particles.push(new Particle(indicatorX, trackY, color));
+            for(let i=0; i<20; i++) particles.push(new Particle(indicatorX, trackY, color));
         }
         function flashScreen(color) { const f = document.getElementById('flash-effect'); if(f) { f.style.background = color; f.style.opacity = '0.2'; setTimeout(() => f.style.opacity = '0', 100); } }
         function shakeLowEnergy() { const h = document.getElementById('lives-container'); if(h) { h.style.animation = 'shake 0.1s infinite'; setTimeout(() => h.style.animation = 'none', 1000); } }
 
         function showFeedback(text, className, autoHide) {
             const container = document.getElementById('message-container'); const status = document.getElementById('status-text');
-            if(container && status) {
-                status.innerHTML = text; status.className = 'status-msg ' + className; container.style.opacity = '1';
-                if (autoHide) { if(msgTimeout) clearTimeout(msgTimeout); msgTimeout = setTimeout(() => { container.style.opacity = '0'; }, 1000); }
-            }
+            if(container && status) { status.innerHTML = text; status.className = 'status-msg ' + className; container.style.opacity = '1'; if (autoHide) { if(msgTimeout) clearTimeout(msgTimeout); msgTimeout = setTimeout(() => { container.style.opacity = '0'; }, 1000); } }
         }
 
         function draw() {
             ctx.save(); if (shake > 0) { ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake); shake *= 0.85; }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+            if (powerModeActive) {
+                const gl = ctx.createLinearGradient(0, 0, 80, 0); gl.addColorStop(0, "rgba(244, 255, 0, 0.4)"); gl.addColorStop(1, "rgba(244, 255, 0, 0)"); ctx.fillStyle = gl; ctx.fillRect(0, 0, 80, canvas.height);
+                const gr = ctx.createLinearGradient(canvas.width, 0, canvas.width - 80, 0); gr.addColorStop(0, "rgba(244, 255, 0, 0.4)"); gr.addColorStop(1, "rgba(244, 255, 0, 0)"); ctx.fillStyle = gr; ctx.fillRect(canvas.width - 80, 0, 80, canvas.height);
+            }
             if (gameState !== 'SPLASH') {
                 const themeIdx = Math.floor((level - 1) / 10) % themes.length;
                 const theme = themes[themeIdx];
                 ctx.fillStyle = theme.track; ctx.beginPath(); ctx.roundRect(trackX, trackY, trackWidth, trackHeight, 6); ctx.fill();
-                if (level % 10 === 0 && gameState === 'PLAYING') {
-                    targetX += bossSpeed * bossDirection; if (targetX > trackX + trackWidth - 40 || targetX < trackX + 40) bossDirection *= -1;
-                }
                 const bonusW = isFever ? 25 : 0;
                 ctx.shadowBlur = 25; ctx.shadowColor = theme.target; ctx.fillStyle = theme.target;
                 ctx.fillRect(targetX - (targetWidth + bonusW)/2, trackY - 20, targetWidth + bonusW, 52); ctx.shadowBlur = 0;
-                if (activeBonusLife) { ctx.font = "16px Arial"; ctx.textAlign = "center"; ctx.fillText("❤️", targetX, trackY + 12); }
-                ctx.fillStyle = 'rgba(244, 255, 0, 0.05)'; ctx.fillRect(targetX - (targetWidth/2 + 40), trackY - 30, targetWidth + 80, 72);
-                if (score >= 10) {
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.95)'; ctx.fillRect(obstacleX, trackY - 40, obstacleWidth, 92);
-                    if(gameState === 'PLAYING') { obstacleX += obstacleSpeed * obstacleDir; if (obstacleX > trackX + trackWidth - obstacleWidth || obstacleX < trackX) obstacleDir *= -1; }
+                if (activeBonusLife && activeLightning) { ctx.font = "16px Arial"; ctx.textAlign = "center"; ctx.fillText("❤️", targetX - 15, trackY + 12); ctx.fillStyle = "rgba(0, 0, 0, 0.9)"; ctx.fillText("⚡", targetX + 15, trackY + 12); } else {
+                    if (activeBonusLife) { ctx.font = "16px Arial"; ctx.textAlign = "center"; ctx.fillText("❤️", targetX, trackY + 12); }
+                    if (activeLightning) { ctx.font = "18px Arial"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(0, 0, 0, 0.9)"; ctx.fillText("⚡", targetX, trackY + 12); ctx.strokeStyle = "rgba(255, 255, 255, 0.3)"; ctx.lineWidth = 0.5; ctx.strokeText("⚡", targetX, trackY + 12); }
                 }
+                ctx.fillStyle = 'rgba(244, 255, 0, 0.05)'; ctx.fillRect(targetX - (targetWidth/2 + 40), trackY - 30, targetWidth + 80, 72);
+                if (score >= 10 && !powerModeActive) { ctx.fillStyle = 'rgba(0, 0, 0, 0.95)'; ctx.fillRect(obstacleX, trackY - 40, obstacleWidth, 92); ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.lineWidth = 1; ctx.strokeRect(obstacleX, trackY - 40, obstacleWidth, 92); }
                 const skinColor = COLORS[activeSkin] || COLORS.cyan;
                 ctx.shadowBlur = isFever ? 35 : 20; ctx.shadowColor = skinColor;
-                ctx.strokeStyle = (activeSkin === 'white' || activeSkin === 'gold') ? '#fff' : skinColor;
-                ctx.lineWidth = isFever ? 8 : 6; ctx.beginPath(); ctx.moveTo(indicatorX, trackY - 60); ctx.lineTo(indicatorX, trackY + 72); ctx.stroke(); ctx.shadowBlur = 0;
+                ctx.strokeStyle = (activeSkin === 'white' || activeSkin === 'gold') ? '#fff' : skinColor; ctx.lineWidth = isFever ? 8 : 6;
+                ctx.beginPath(); ctx.moveTo(indicatorX, trackY - 60); ctx.lineTo(indicatorX, trackY + 72); ctx.stroke(); ctx.shadowBlur = 0;
             }
-            for (let i = 0; i < particles.length; i++) { particles[i].update(); particles[i].draw(ctx); if (particles[i].alpha <= 0) particles.splice(i, 1); }
+            for (let i = particles.length - 1; i >= 0; i--) { particles[i].update(1); particles[i].draw(ctx); if (particles[i].alpha <= 0) particles.splice(i, 1); }
             ctx.restore();
         }
 
-        function update() {
+        function update(dt) {
             if (gameState === 'PLAYING') {
-                indicatorX += currentSpeed * direction * (isFever ? 0.5 : 1.0);
+                indicatorX += currentSpeed * direction * (isFever ? 0.5 : 1.0) * dt;
                 if (indicatorX > trackX + trackWidth) { indicatorX = trackX + trackWidth; direction = -1; }
                 else if (indicatorX < trackX) { indicatorX = trackX; direction = 1; }
-                if (isFever) { feverTime--; if (feverTime <= 0) isFever = false; updateUI(); }
+                if (score >= 10 && !powerModeActive) { obstacleX += obstacleSpeed * obstacleDir * dt; if (obstacleX > trackX + trackWidth - obstacleWidth || obstacleX < trackX) obstacleDir *= -1; }
+                if (level % 10 === 0) { targetX += bossSpeed * bossDirection * dt; if (targetX > trackX + trackWidth - 40 || targetX < trackX + 40) bossDirection *= -1; }
+                if (isFever) { feverTime -= 1 * dt; if (feverTime <= 0) isFever = false; updateUI(); }
+                if (powerModeActive) { powerModeTime -= 1 * dt; if (powerModeTime <= 0) powerModeActive = false; updateUI(); }
             }
         }
 
-        function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = (timestamp - lastTimestamp) / 16.66; 
+            lastTimestamp = timestamp; update(dt); draw();
+            requestAnimationFrame(gameLoop);
+        }
         init();
     </script>
 </body>
